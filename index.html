@@ -227,7 +227,25 @@
     object-fit: cover;
     object-position: center;
   }
-  .hero-frame video { background: #000000; }
+  /* The teaser opens on the page's own mint, so the frame never flashes black
+     before the poster or the first frame paints. */
+  .hero-frame video { background: #F4F9F6; }
+
+  /* While the teaser is up it fills the whole banner instead of sitting in the
+     little Mac window, and the arrows give way to the play and sound chips
+     inside the clip. The screenshot slides keep the window-on-wallpaper look. */
+  .hero-panel--video { background: #F4F9F6; }
+  .hero-panel--video #hero-frame-video {
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    transform: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .hero-panel--video .hero-nav { display: none; }
 
   /* Prev/next over the panel, Resurf-style glass circles. */
   .hero-nav {
@@ -255,8 +273,38 @@
   .hero-nav:active { scale: .94; }
   @media (max-width: 640px) { .hero-nav { display: none; } }
 
+  /* Play/pause and sound for the teaser, in the arrows' glass style. They only
+     show while the teaser is the slide on screen. */
+  .hero-video-controls {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    z-index: 2;
+    display: flex;
+    gap: 8px;
+  }
+  .hero-video-controls[hidden] { display: none; }
+  .hero-chip {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 999px;
+    color: var(--ink);
+    background: rgba(255, 255, 255, .88);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 1px 2px rgba(8, 24, 44, .14), 0 10px 22px -10px rgba(8, 24, 44, .45);
+    cursor: pointer;
+    transition: background-color .2s ease, scale .15s var(--ease-out);
+  }
+  .hero-chip:hover { background: #FFFFFF; }
+  .hero-chip:active { scale: .94; }
+  .hero-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
   /* Caption under the panel: names the active screen and says what it does. */
-  .hero-caption { max-width: 40rem; margin: 24px auto 0; text-align: center; font-size: 16px; line-height: 1.55; color: var(--muted); text-wrap: balance; }
+  .hero-caption { max-width: none; margin: 24px 0 0; text-align: left; font-size: 16px; line-height: 1.55; color: var(--muted); text-wrap: pretty; }
   .hero-caption b { font-weight: 500; color: var(--ink); }
 
   /* Screenshot slider: five large cards on desktop, four on laptops, three on
@@ -290,6 +338,7 @@
     border: 0;
     border-radius: 6px;
     overflow: hidden;
+    position: relative;
     background: #FFFFFF;
     cursor: pointer;
     scroll-snap-align: start;
@@ -303,6 +352,20 @@
   .hero-thumb:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(8, 24, 44, .12), 0 16px 26px -16px rgba(8, 24, 44, .5); }
   .hero-thumb:focus-visible { outline-color: var(--accent); }
   .hero-thumb[aria-selected="true"]:hover { transform: translateY(-2px); }
+
+  /* A small play badge marks the teaser card in the strip. */
+  .hero-thumb--video::after {
+    content: "";
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .94) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'%3E%3Cpath d='M0 0l10 6-10 6z' fill='%2313803B'/%3E%3C/svg%3E") center / 7px 9px no-repeat;
+    box-shadow: 0 0 0 1px rgba(8, 24, 44, .06), 0 2px 6px rgba(8, 24, 44, .22);
+    pointer-events: none;
+  }
 
   @media (max-width: 1100px) { .hero-thumbs { --gap: 16px; } .hero-thumb { flex-basis: 154px; } }
   @media (max-width: 900px) { .hero-thumb { flex-basis: 140px; } }
@@ -1260,34 +1323,52 @@
       </div>
 
       <div class="hero-showcase" data-hero-gallery>
-        <div class="hero-panel" id="hero-panel" role="tabpanel" aria-labelledby="hero-tab-0">
+        <div class="hero-panel hero-panel--video" id="hero-panel" role="tabpanel" aria-labelledby="hero-tab-teaser">
           <div class="hero-slides">
-            <figure class="hero-frame" id="hero-frame-a">
-              <img id="hero-shot" src="images/hero/home.webp" width="1900" height="1193" fetchpriority="high" decoding="async"
+            <figure class="hero-frame" id="hero-frame-a" hidden>
+              <img id="hero-shot" src="images/hero/home.webp" width="1900" height="1193" decoding="async"
                    alt="Vista's Home screen: folders by kind, with a storage bar across the top">
             </figure>
-            <figure class="hero-frame" id="hero-frame-b" aria-hidden="true">
+            <figure class="hero-frame" id="hero-frame-b" aria-hidden="true" hidden>
               <img id="hero-shot-next" alt="" decoding="async">
             </figure>
-            <figure class="hero-frame" id="hero-frame-video" hidden>
-              <video id="hero-shot-video" muted loop playsinline preload="none" aria-label=""></video>
+            <figure class="hero-frame" id="hero-frame-video">
+              <video id="hero-shot-video" muted loop playsinline preload="none"
+                     poster="images/hero/teaser-poster.webp"
+                     aria-label="Introducing Vista: a 55-second tour of the app"></video>
             </figure>
           </div>
-          <button type="button" class="hero-nav hero-nav--prev" data-gallery-prev aria-label="Previous screenshot">
+          <button type="button" class="hero-nav hero-nav--prev" data-gallery-prev aria-label="Previous slide">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
           </button>
-          <button type="button" class="hero-nav hero-nav--next" data-gallery-next aria-label="Next screenshot">
+          <button type="button" class="hero-nav hero-nav--next" data-gallery-next aria-label="Next slide">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
           </button>
+          <div class="hero-video-controls" data-video-controls hidden>
+            <button type="button" class="hero-chip" data-video-toggle aria-label="Pause the teaser">
+              <svg data-play-icon width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M8 5l11 7-11 7z"/></svg>
+              <svg data-pause-icon width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg>
+            </button>
+            <button type="button" class="hero-chip" data-video-sound aria-label="Unmute the teaser" aria-pressed="false">
+              <svg data-muted-icon width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19V5z"/><path d="M16 9l5 6M21 9l-5 6"/></svg>
+              <svg data-sound-icon width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M11 5 6.5 9H3v6h3.5L11 19V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a9 9 0 0 1 0 12"/></svg>
+            </button>
+          </div>
         </div>
 
         <p class="hero-caption" aria-live="polite">
-          <b data-caption-name>Home</b> <span data-caption-text>Good Afternoon: folders by kind, with storage at a glance.</span>
+          <b data-caption-name>Vista in motion</b> <span data-caption-text>A 55-second tour: Visual Search and text search, folder styles, and everything staying on your Mac.</span>
         </p>
 
         <div class="hero-thumbs-wrap">
-          <div class="hero-thumbs" role="tablist" aria-label="Vista screenshots">
-          <button type="button" class="hero-thumb" id="hero-tab-0" role="tab" aria-selected="true" aria-controls="hero-panel" aria-label="Home"
+          <div class="hero-thumbs" role="tablist" aria-label="Vista tour">
+          <button type="button" class="hero-thumb hero-thumb--video" id="hero-tab-teaser" role="tab" aria-selected="true" aria-controls="hero-panel" aria-label="Teaser: Introducing Vista"
+                  data-video="images/vista-teaser-v1.mp4"
+                  data-name="Vista in motion" data-text="A 55-second tour: Visual Search and text search, folder styles, and everything staying on your Mac."
+                  data-alt="Introducing Vista: a 55-second tour of the app">
+            <img src="images/hero/thumbs/teaser.webp" width="480" height="270" alt="" decoding="async">
+          </button>
+          <button type="button" class="hero-thumb" id="hero-tab-0" role="tab" aria-selected="false" aria-controls="hero-panel" aria-label="Home" tabindex="-1"
                   data-src="images/hero/home.webp" data-w="1900" data-h="1193"
                   data-name="Home" data-text="Good Afternoon: folders by kind, with storage at a glance."
                   data-alt="Vista's Home screen: folders by kind, with a storage bar across the top">
@@ -2287,6 +2368,17 @@
     let slideToken = 0;
     let videoActive = false;
 
+    const controls = gallery.querySelector('[data-video-controls]');
+    const toggleBtn = gallery.querySelector('[data-video-toggle]');
+    const soundBtn = gallery.querySelector('[data-video-sound]');
+    const playIcon = toggleBtn && toggleBtn.querySelector('[data-play-icon]');
+    const pauseIcon = toggleBtn && toggleBtn.querySelector('[data-pause-icon]');
+    const mutedIcon = soundBtn && soundBtn.querySelector('[data-muted-icon]');
+    const soundIcon = soundBtn && soundBtn.querySelector('[data-sound-icon]');
+    let userPaused = false;
+    let soundOn = false;
+    let inView = !('IntersectionObserver' in window);
+
     const updateFade = () => {
       if (!strip) return;
       const max = strip.scrollWidth - strip.clientWidth;
@@ -2306,6 +2398,36 @@
 
     const stepBack = () => {
       tabs.forEach((tab, n) => { tab.dataset.dist = String(Math.min(3, Math.abs(n - current))); });
+    };
+
+    const playClip = () => {
+      if (!clipEl) return;
+      const played = clipEl.play();
+      if (played && played.catch) played.catch(() => {});
+    };
+
+    /* SVG elements do not reflect the hidden property, so flip the attribute
+       (the stylesheet's [hidden] rule hides them). */
+    const showIcon = (el, on) => {
+      if (!el) return;
+      if (on) el.removeAttribute('hidden');
+      else el.setAttribute('hidden', '');
+    };
+
+    /* The two chips mirror the clip: pause icon while it plays, sound icon
+       while the mix is on. */
+    const syncClip = () => {
+      if (!clipEl) return;
+      const paused = clipEl.paused;
+      showIcon(playIcon, paused);
+      showIcon(pauseIcon, !paused);
+      if (toggleBtn) toggleBtn.setAttribute('aria-label', paused ? 'Play the teaser' : 'Pause the teaser');
+      if (soundBtn) {
+        soundBtn.setAttribute('aria-pressed', String(soundOn));
+        soundBtn.setAttribute('aria-label', soundOn ? 'Mute the teaser' : 'Unmute the teaser');
+      }
+      showIcon(mutedIcon, !soundOn);
+      showIcon(soundIcon, soundOn);
     };
 
     const commitSlide = () => {
@@ -2375,7 +2497,8 @@
 
     const show = (tab, dir) => {
       const src = tab.dataset.src;
-      if (!src) return;
+      const clipSrc = tab.dataset.video;
+      if (!src && !clipSrc) return;
       const alt = tab.dataset.alt || '';
       captionName.textContent = tab.dataset.name || '';
       captionText.textContent = tab.dataset.text || '';
@@ -2383,25 +2506,33 @@
       if (tab.dataset.w) shot.width = tab.dataset.w;
       if (tab.dataset.h) shot.height = tab.dataset.h;
 
-      const clipSrc = tab.dataset.video;
       if (clipSrc && clipEl && videoFrame) {
         commitSlide();
         videoActive = true;
+        // With reduced motion the poster stays put until play is pressed.
+        userPaused = reduce;
         if (frameA) frameA.hidden = true;
         if (frameB) frameB.hidden = true;
         videoFrame.hidden = false;
-        clipEl.src = clipSrc;
+        panel.classList.add('hero-panel--video');
+        if (controls) controls.hidden = false;
+        if (clipEl.getAttribute('src') !== clipSrc) clipEl.src = clipSrc;
+        clipEl.muted = !soundOn;
         clipEl.setAttribute('aria-label', alt || tab.dataset.name || '');
-        const played = clipEl.play();
-        if (played && played.catch) played.catch(() => {});
+        if (!userPaused && inView && !document.hidden) playClip();
+        else clipEl.pause();
+        syncClip();
         return;
       }
       if (clipEl && videoActive) {
         clipEl.pause();
         clipEl.removeAttribute('src');
         clipEl.load();
+        userPaused = false;
       }
       if (videoFrame) videoFrame.hidden = true;
+      if (controls) controls.hidden = true;
+      panel.classList.remove('hero-panel--video');
       if (videoActive && frameA && frameB) {
         videoActive = false;
         frameA.hidden = false;
@@ -2422,6 +2553,12 @@
       const raw = index;
       const i = (index + tabs.length) % tabs.length;
       if (i === current && !opts.force) {
+        // Pressing the teaser card again resumes it after a pause.
+        if (tabs[i].dataset.video && clipEl && clipEl.paused) {
+          userPaused = false;
+          playClip();
+          syncClip();
+        }
         if (opts.focus) tabs[i].focus();
         return;
       }
@@ -2453,7 +2590,56 @@
     if (prev) prev.addEventListener('click', () => step(-1));
     if (next) next.addEventListener('click', () => step(1));
 
+    if (toggleBtn) toggleBtn.addEventListener('click', () => {
+      if (!clipEl || !videoActive) return;
+      if (clipEl.paused) {
+        userPaused = false;
+        playClip();
+      } else {
+        userPaused = true;
+        clipEl.pause();
+      }
+      syncClip();
+    });
+
+    if (soundBtn) soundBtn.addEventListener('click', () => {
+      if (!clipEl) return;
+      soundOn = !soundOn;
+      clipEl.muted = !soundOn;
+      if (soundOn && videoActive && !userPaused && !reduce) playClip();
+      syncClip();
+    });
+
+    if (clipEl) {
+      clipEl.addEventListener('play', syncClip);
+      clipEl.addEventListener('pause', syncClip);
+    }
+
     stepBack();
+
+    /* Open on the slide the markup marks selected: the teaser plays (or holds
+       its poster under reduced motion) and the stills stay parked. */
+    show(tabs[current], 1);
+
+    /* The teaser only plays while the panel is on screen, like the feature
+       clips further down the page. */
+    if (clipEl && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        inView = entries[0].isIntersecting;
+        if (!videoActive || !clipEl) return;
+        if (!inView) clipEl.pause();
+        else if (!userPaused && !document.hidden) playClip();
+        syncClip();
+      }, { threshold: 0.25 });
+      io.observe(panel);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!videoActive || !clipEl) return;
+      if (document.hidden) clipEl.pause();
+      else if (!userPaused && inView) playClip();
+      syncClip();
+    });
 
     if (strip) {
       strip.addEventListener('scroll', updateFade, { passive: true });
