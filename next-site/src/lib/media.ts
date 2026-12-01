@@ -174,4 +174,19 @@ export const featureVideos: Record<string, FeatureVideo> = {
   },
 };
 
+/**
+ * The teaser that opens the hero tour: a silent, muted clip that plays on its
+ * own while it is the slide on screen, with play/pause and sound chips. The
+ * poster and thumb are frames cut from the clip itself.
+ */
+export const teaser = {
+  id: "hero-tab-teaser",
+  name: "Vista in motion",
+  text: "A 68-second tour: Visual Search and text search, folder styles, and everything staying on your Mac.",
+  alt: "Introducing Vista: a 68-second tour of the app",
+  src: "/images/vista-teaser-v2.mp4",
+  poster: "/images/hero/teaser-poster.webp",
+  thumb: "/images/hero/thumbs/teaser.webp",
+} as const;
+
 export const VIDEO_ASPECT = "1600 / 1040";
