@@ -179,6 +179,15 @@ img{max-width:100%}
      before the poster or the first frame paints. */
   .hero-frame video { background: #F4F9F6; }
 
+  /* The clip keeps its own 16:9 framing inside the 2632:1658 panel: `contain`,
+     never `cover`, so nothing is trimmed off the left and right the way the
+     banner's taller box used to do (that shaved ~11% of the width). The bars it
+     leaves top and bottom are the panel's own mint, so the clip reads as sitting
+     in the card rather than being blown up to fill it. */
+  .hero-panel--video #hero-frame-video video {
+    object-fit: contain;
+  }
+
   /* While the teaser is up it fills the whole banner instead of sitting in the
      little Mac window, and the arrows give way to the play and sound chips
      inside the clip. The screenshot slides keep the window-on-wallpaper look. */
