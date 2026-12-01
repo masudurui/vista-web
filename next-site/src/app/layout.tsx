@@ -127,6 +127,14 @@ export default function RootLayout({
         <noscript>
           <style>{`.site-head{transform:none!important;pointer-events:auto!important}`}</style>
         </noscript>
+        {/* Umami Cloud: cookieless page-view analytics. `defer` keeps it off the
+            critical path, so the first paint and the hero clip never wait on it.
+            cloud.umami.is is allowed in the CSP (script-src + connect-src). */}
+        <script
+          defer
+          src="https://cloud.umami.is/script.js"
+          data-website-id="c31d352d-d036-4c04-b8e1-37f998666e3b"
+        />
       </head>
       <body>
         {children}

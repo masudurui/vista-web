@@ -8,6 +8,8 @@ const isDev = process.env.NODE_ENV === "development";
  * frames. Only the hosts those pieces need are added.
  */
 const POLAR_SCRIPT = "https://cdn.jsdelivr.net";
+/** Umami Cloud: the tracker script and the endpoint it posts page views to. */
+const UMAMI = "https://cloud.umami.is";
 const POLAR_FRAMES = [
   "https://buy.polar.sh",
   "https://polar.sh",
@@ -32,8 +34,8 @@ const POLAR_IMAGES = ["https://buy.polar.sh", "https://polar.sh"];
  * NODE_ENV is "development", so the production policy stays strict.
  */
 function contentSecurityPolicy(): string {
-  const scriptSrc = ["'self'", "'unsafe-inline'", POLAR_SCRIPT];
-  const connectSrc = ["'self'", ...POLAR_CONNECT];
+  const scriptSrc = ["'self'", "'unsafe-inline'", POLAR_SCRIPT, UMAMI];
+  const connectSrc = ["'self'", ...POLAR_CONNECT, UMAMI];
 
   if (isDev) {
     scriptSrc.push("'unsafe-eval'");
@@ -45,7 +47,7 @@ function contentSecurityPolicy(): string {
     `script-src ${scriptSrc.join(" ")}`,
     // The live page loads Inter as a fallback for non-Apple platforms.
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    `img-src 'self' data: blob: ${POLAR_IMAGES.join(" ")}`,
+    `img-src 'self' data: blob: ${[...POLAR_IMAGES, UMAMI].join(" ")}`,
     "media-src 'self'",
     "font-src 'self' data: https://fonts.gstatic.com",
     `connect-src ${connectSrc.join(" ")}`,

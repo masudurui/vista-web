@@ -36,7 +36,7 @@ const notCollected = [
   "We do not collect any personal information.",
   "We do not require an account.",
   "We do not track how you use the app.",
-  "We do not use analytics or advertising SDKs.",
+  "We do not use analytics or advertising SDKs inside the app.",
   "We do not send your files, search queries, or file names anywhere.",
 ] as const;
 
@@ -55,7 +55,7 @@ export default function PrivacyPage() {
           Privacy Policy for Vista
         </h1>
         <p className="mt-3.5 text-[14px] text-faint">
-          Last updated: November 13, 2026
+          Last updated: December 1, 2026
         </p>
 
         <div className="mt-9">
@@ -89,8 +89,10 @@ export default function PrivacyPage() {
 
           <h2 className={heading}>Website</h2>
           <p className={`mt-3 ${body}`}>
-            The Vista website does not use tracking cookies or analytics. We do
-            not collect personal data through the website.
+            The Vista website uses Umami, a cookieless analytics service, to
+            count page views and see which pages people read. It sets no
+            cookies, does not fingerprint your device, and does not follow you
+            to other sites. We do not collect personal data through the website.
           </p>
 
           <h2 className={heading}>Contact</h2>
